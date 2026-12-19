@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Legend Store: a Next.js storefront for 50,000 products
 
-## Getting Started
+A demo e-commerce frontend built with **Next.js 16 (App Router, Cache Components)**, React 19, TypeScript, Tailwind CSS 4 and Zustand. It is a portfolio project, not a live business: no real orders or payments are taken.
 
-First, run the development server:
+**Live:** https://legend-nextjs-store.vercel.app
+
+## What it does
+
+- **12 departments, 50,000 products.** The catalogue is generated from each product's id (seeded PRNG), so a lookup is O(1) with no database and no large array in memory.
+- **Category pages** with crawlable path pagination (`/c/shoes`, `/c/shoes/2`, ...).
+- **Product pages** with price, stock, rating, related products and add to cart.
+- **Search, sort and price filters** at `/search` (server-rendered per request).
+- **Persistent cart** (Zustand + localStorage) that stores only ids and quantities.
+- **Checkout** with field validation, loading, error and success states, and a server route that re-prices every line and checks stock. Phone `08000000000` simulates a payment-provider failure.
+
+## Rendering and performance
+
+| Page | Strategy |
+| --- | --- |
+| Home, departments, pages 2 and 3 of each department | Prerendered at build |
+| 200 best-selling products | Prerendered at build |
+| The other 49,800 products, deeper department pages | App Shell served instantly, page rendered on first visit, then cached (ISR with Cache Components) |
+| Search and filters | Streamed per request inside `<Suspense>` with a skeleton |
+| Cart and checkout | Static shell, client components |
+
+- The build prerenders 263 pages in about 2 seconds, whatever the catalogue size.
+- Product art is inline SVG with a fixed aspect ratio: no image requests and no layout shift.
+- Only the cart, add-to-cart and checkout are client components; listings and product pages ship no product JavaScript.
+
+## Technical SEO
+
+- Per-page `title`, `description` and **canonical URL** through `generateMetadata`.
+- **Product** (Offer, AggregateRating, Brand) and **BreadcrumbList** JSON-LD.
+- **Split sitemaps** (`/sitemap/0.xml` for pages, `/sitemap/1.xml` and `/sitemap/2.xml` for 25,000 products each) listed in `robots.txt`.
+- Search and filter URLs are `noindex, follow`, so filter combinations never become duplicate indexed pages; cart, checkout and API are disallowed.
+- **Real 404 status codes:** with Cache Components the shell streams with a 200 before a page knows a slug is wrong, so `src/proxy.ts` validates product and department slugs first (pure arithmetic, no data fetch) and answers 404. `/c/<dept>/1` redirects (308) to `/c/<dept>`.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `NEXT_PUBLIC_SITE_URL` to the deployed origin so canonical URLs, JSON-LD and sitemaps use it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/            routes: /, /c/[category], /c/[category]/[page], /p/[slug], /search, /cart, /checkout, /api/checkout, sitemap, robots
+  components/     ProductCard, ProductImage, Header, Breadcrumbs, CategoryListing, AddToCart, CartButton
+  lib/            catalog (data + search), cart (Zustand store), pricing (shared by cart and checkout API)
+  proxy.ts        slug validation for real 404s
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by Emonefe Ovie Ezekiel (github.com/ovie012).
