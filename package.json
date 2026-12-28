@@ -12,6 +12,8 @@
     "test:e2e:live": "BASE_URL=https://legend-nextjs-store.vercel.app playwright test"
   },
   "dependencies": {
+    "@tensorpass/aiconnect": "^0.1.29",
+    "@tensorpass/aiconnect-react": "^0.1.29",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

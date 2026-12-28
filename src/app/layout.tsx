@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { Header } from "@/components/Header";
+import { StoreAssistant } from "@/components/StoreAssistant";
 import { SITE_URL } from "@/lib/catalog";
 import "./globals.css";
 
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-stone-200 py-8 text-center text-xs text-stone-500">
           Legend Store is a portfolio demo by Emonefe Ovie Ezekiel. No real orders are taken.
         </footer>
+        <StoreAssistant />
       </body>
     </html>
   );

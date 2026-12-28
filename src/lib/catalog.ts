@@ -148,8 +148,8 @@ export type Query = { q?: string; category?: string; min?: number; max?: number;
 
 /**
  * Filtered and sorted listing. In production this would be a search service
- * (Algolia, Meilisearch, Typesense); here it scans the generated catalogue on
- * the server, which takes a few milliseconds and never ships to the browser.
+ * (Algolia, Meilisearch, Typesense); here it scans the generated catalogue, on
+ * the server for the search page and in the browser for the store assistant.
  */
 export function searchProducts(query: Query) {
   const term = query.q?.trim().toLowerCase() ?? "";

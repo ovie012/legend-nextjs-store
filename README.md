@@ -12,6 +12,7 @@ A demo e-commerce frontend built with **Next.js 16 (App Router, Cache Components
 - **Search, sort and price filters** at `/search` (server-rendered per request).
 - **Persistent cart** (Zustand + localStorage) that stores only ids and quantities.
 - **Checkout** with field validation, loading, error and success states, and a server route that re-prices every line and checks stock. Phone `08000000000` simulates a payment-provider failure.
+- **Store assistant**: an AI chat that searches the catalogue, reads the cart and adds products after the shopper approves. See below.
 
 ## Rendering and performance
 
@@ -25,7 +26,16 @@ A demo e-commerce frontend built with **Next.js 16 (App Router, Cache Components
 
 - The build prerenders 263 pages in about 2 seconds, whatever the catalogue size.
 - Product art is inline SVG with a fixed aspect ratio: no image requests and no layout shift.
-- Only the cart, add-to-cart and checkout are client components; listings and product pages ship no product JavaScript.
+- Only the cart, add-to-cart, checkout and the store assistant are client components. The assistant's button is all that loads with the page; its chat code downloads on the first click.
+
+## Store assistant
+
+The chat uses [AI Connect](https://github.com/tensorpass/aiconnect), TensorPass's open source SDK. Each answer runs on the shopper's own AI account, so the store holds no AI provider key and pays nothing per answer.
+
+- **No backend.** The three tools (`search_products`, `view_cart`, `add_to_cart`) run in the browser, on the same catalogue, cart and pricing functions as the rest of the store.
+- **The shopper approves every change.** Adding to the cart shows a card with the product, quantity and price first. "Always approve in this chat" is the shopper's own choice.
+- **Real products only.** The product cards under an answer are read from the catalogue by id, not from the AI's text.
+- **Site key.** Set `NEXT_PUBLIC_TENSORPASS_SITE_KEY` to give new shoppers a few free answers. Without it, the chat works for shoppers who have AI Wallet or sign in with OpenRouter.
 
 ## Technical SEO
 
@@ -64,6 +74,8 @@ What they cover (`e2e/`):
 - **api.spec.ts**: the checkout API re-prices every order on the server (a fake price sent by the browser is ignored), rejects malformed and empty carts, returns field errors, and refuses to sell more than is in stock.
 - **seo.spec.ts**: titles, canonicals and Product JSON-LD, breadcrumbs, real 404 status codes for unknown products and pages, the `/c/x/1` redirect, noindex on search, robots.txt and sitemaps.
 
+- **assistant.spec.ts**: the assistant's search results, adding to the cart with and without approval, sold-out products, and the chat code loading only on demand. A pretend AI Wallet plays the AI's replies, so the tests need no AI account.
+
 Test data comes from the same deterministic catalogue the app uses (`e2e/catalog.ts`), so no product names or prices are hard-coded.
 
 ## Structure
@@ -71,8 +83,8 @@ Test data comes from the same deterministic catalogue the app uses (`e2e/catalog
 ```
 src/
   app/            routes: /, /c/[category], /c/[category]/[page], /p/[slug], /search, /cart, /checkout, /api/checkout, sitemap, robots
-  components/     ProductCard, ProductImage, Header, Breadcrumbs, CategoryListing, AddToCart, CartButton
-  lib/            catalog (data + search), cart (Zustand store), pricing (shared by cart and checkout API)
+  components/     ProductCard, ProductImage, Header, Breadcrumbs, CategoryListing, AddToCart, CartButton, StoreAssistant
+  lib/            catalog (data + search), cart (Zustand store), pricing (shared by cart and checkout API), assistant-tools
   proxy.ts        slug validation for real 404s
 e2e/              Playwright end-to-end tests
 ```
