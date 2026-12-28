@@ -35,7 +35,7 @@ The chat uses [AI Connect](https://github.com/tensorpass/aiconnect), TensorPass'
 - **No backend.** The three tools (`search_products`, `view_cart`, `add_to_cart`) run in the browser, on the same catalogue, cart and pricing functions as the rest of the store.
 - **The shopper approves every change.** Adding to the cart shows a card with the product, quantity and price first. "Always approve in this chat" is the shopper's own choice.
 - **Real products only.** The product cards under an answer are read from the catalogue by id, not from the AI's text.
-- **Site key.** Set `NEXT_PUBLIC_TENSORPASS_SITE_KEY` to give new shoppers a few free answers. Without it, the chat works for shoppers who have AI Wallet or sign in with OpenRouter.
+- **Try it without an account.** New shoppers get 3 free answers in 24 hours from TensorPass, then an invitation to sign in or use their own AI. The site key behind this is public and works only for this shop's address and localhost; set `NEXT_PUBLIC_TENSORPASS_SITE_KEY` to use your own.
 
 ## Technical SEO
 

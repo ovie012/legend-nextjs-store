@@ -9,6 +9,10 @@ import { storeTools } from "@/lib/assistant-tools";
 import { getProduct, naira, type Product } from "@/lib/catalog";
 import { ProductImage } from "./ProductImage";
 
+// Public by design: it names this site to TensorPass and grants no access. It
+// gives new shoppers a few free answers before they need to sign in.
+const SITE_KEY = process.env.NEXT_PUBLIC_TENSORPASS_SITE_KEY ?? "tpk_qSvRZpbbrNK_KCopjBKu2eoc";
+
 const SYSTEM = [
   "You are the shopping assistant of Legend Store, a demo shop that delivers across Nigeria. No real orders are taken.",
   "Search the store before you recommend anything, and recommend only products the search returned.",
@@ -54,9 +58,7 @@ function ProductResults({ products, onPick }: { products: Product[]; onPick: () 
 }
 
 export default function StoreAssistantChat() {
-  // Without a site key the chat still works for shoppers who have AI Wallet or
-  // sign in with OpenRouter.
-  const [client] = useState(() => new AiConnect({ siteKey: process.env.NEXT_PUBLIC_TENSORPASS_SITE_KEY }));
+  const [client] = useState(() => new AiConnect({ siteKey: SITE_KEY }));
   const [open, setOpen] = useState(true);
   return (
     <AiConnectProvider client={client} locale="en">
