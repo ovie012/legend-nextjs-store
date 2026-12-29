@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { categoryBySlug, getProductBySlug, PAGE_SIZE, productCountIn } from "@/lib/catalog";
+import { categoryBySlug, getProductBySlug, PAGE_SIZE, productCountIn, renamedSlug } from "@/lib/catalog";
 
 // With Cache Components the prerendered shell is sent before the page knows
 // whether a slug exists, which would make unknown URLs answer 200 ("soft
@@ -15,6 +15,8 @@ export function proxy(request: NextRequest) {
   }
 
   if (section === "p") {
+    const renamed = slug && !page ? renamedSlug(slug) : null;
+    if (renamed) return NextResponse.redirect(new URL(`/p/${renamed}`, request.url), 308);
     valid = !!slug && !page && getProductBySlug(slug) !== null;
   } else if (section === "c") {
     const category = slug ? categoryBySlug.get(slug) : undefined;

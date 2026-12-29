@@ -74,6 +74,7 @@ What they cover (`e2e/`):
 - **api.spec.ts**: the checkout API re-prices every order on the server (a fake price sent by the browser is ignored), rejects malformed and empty carts, returns field errors, and refuses to sell more than is in stock.
 - **seo.spec.ts**: titles, canonicals and Product JSON-LD, breadcrumbs, real 404 status codes for unknown products and pages, the `/c/x/1` redirect, noindex on search, robots.txt and sitemaps.
 
+- **dropdown.spec.ts**: the custom dropdown by mouse and keyboard, filters and checkout values reaching the server, quantity limited to stock, and redirects from old product names.
 - **assistant.spec.ts**: the assistant's search results, adding to the cart with and without approval, sold-out products, and the chat code loading only on demand. A pretend AI Wallet plays the AI's replies, so the tests need no AI account.
 
 Test data comes from the same deterministic catalogue the app uses (`e2e/catalog.ts`), so no product names or prices are hard-coded.

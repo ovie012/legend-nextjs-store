@@ -1,23 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { MAX_QTY, useCart } from "@/lib/cart";
+import { useCart } from "@/lib/cart";
+import { QuantitySelect } from "./QuantitySelect";
 
-export function AddToCart({ id, inStock }: { id: number; inStock: boolean }) {
+export function AddToCart({ id, stock }: { id: number; stock: number }) {
   const add = useCart((s) => s.add);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 
-  if (!inStock) {
+  if (stock === 0) {
     return <p className="rounded-lg bg-stone-100 px-4 py-3 text-sm font-medium text-stone-600">Sold out. Check back soon.</p>;
   }
 
   return (
     <div className="flex items-center gap-3">
-      <label htmlFor="qty" className="sr-only">Quantity</label>
-      <select id="qty" value={qty} onChange={(e) => setQty(Number(e.target.value))} className="rounded-lg border border-stone-300 px-3 py-3 text-sm">
-        {Array.from({ length: MAX_QTY }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
-      </select>
+      <QuantitySelect label="Quantity" qty={qty} stock={stock} onChange={setQty} className="w-20 [&>button]:h-11" />
       <button
         type="button"
         onClick={() => {
@@ -26,7 +24,7 @@ export function AddToCart({ id, inStock }: { id: number; inStock: boolean }) {
           setAdded(true);
           setTimeout(() => setAdded(false), 1800);
         }}
-        className="flex-1 rounded-lg bg-stone-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-stone-700"
+        className="h-11 flex-1 rounded-lg bg-stone-900 px-6 text-sm font-semibold text-white transition hover:bg-stone-700"
       >
         {added ? "Added to cart" : "Add to cart"}
       </button>

@@ -10,7 +10,7 @@ export function ProductCard({ product }: { product: Product }) {
           <ProductImage id={product.id} hue={product.hue} name={product.name} className="transition-transform duration-300 group-hover:scale-[1.03]" />
         </div>
         <div className="mt-3 space-y-1">
-          <p className="text-xs uppercase tracking-wide text-stone-500">{product.category.name}</p>
+          <p className="text-xs text-stone-500">{product.category.name}</p>
           <h3 className="text-sm font-medium text-stone-900 line-clamp-1">{product.name}</h3>
           <p className="text-sm">
             <span className="font-semibold">{naira(product.price)}</span>

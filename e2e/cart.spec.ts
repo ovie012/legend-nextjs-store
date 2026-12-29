@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { cheapProduct, DELIVERY_FEE, FREE_DELIVERY_FROM, naira, otherProduct, soldOutProduct } from "./catalog";
-import { addToCart, cartBadge } from "./fixtures";
+import { addToCart, cartBadge, pick } from "./fixtures";
 
 test.describe("Cart", () => {
   test("starts empty", async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe("Cart", () => {
   test("changing quantity re-prices the cart and can unlock free delivery", async ({ page }) => {
     await addToCart(page, cheapProduct, 1);
     await page.goto("/cart");
-    await page.getByLabel(`Quantity for ${cheapProduct.name}`).selectOption("10");
+    await pick(page, `Quantity for ${cheapProduct.name}`, "10");
     const summary = page.getByRole("complementary");
     const subtotal = cheapProduct.price * 10;
     await expect(summary.getByRole("definition").first()).toHaveText(naira(subtotal));

@@ -4,12 +4,19 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { priceCart } from "@/lib/pricing";
+import { FIELD } from "@/lib/ui";
+import { Select } from "@/components/Select";
 import { useHydratedCart } from "@/components/CartButton";
 import { CartSummary } from "../cart/CartView";
 
 type Status = { kind: "idle" } | { kind: "submitting" } | { kind: "error"; message: string; fields?: Record<string, string> } | { kind: "done"; orderId: string; total: number };
 
-const STATES = ["Lagos", "Abuja (FCT)", "Ogun", "Oyo", "Rivers", "Kano", "Enugu", "Delta", "Edo", "Kaduna"];
+const STATES = ["Lagos", "Abuja (FCT)", "Ogun", "Oyo", "Rivers", "Kano", "Enugu", "Delta", "Edo", "Kaduna"].map((s) => ({ value: s, label: s }));
+
+const PAYMENTS = [
+  { value: "delivery", label: "Pay on delivery", note: "Cash or transfer when it arrives" },
+  { value: "card", label: "Card", note: "Demo only, no card details needed" },
+];
 
 export function CheckoutForm() {
   const ready = useHydratedCart();
@@ -57,7 +64,6 @@ export function CheckoutForm() {
   }
 
   const fieldError = (name: string) => (status.kind === "error" ? status.fields?.[name] : undefined);
-  const input = "w-full rounded-lg border border-stone-300 px-3 py-2 aria-[invalid=true]:border-red-600";
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
@@ -77,21 +83,27 @@ export function CheckoutForm() {
           { name: "address", label: "Delivery address", type: "text", auto: "street-address" },
         ].map((f) => (
           <label key={f.name} className="block text-sm">
-            <span className="mb-1 block text-stone-700">{f.label}</span>
-            <input name={f.name} type={f.type} autoComplete={f.auto} required aria-invalid={!!fieldError(f.name)} aria-describedby={`${f.name}-err`} className={input} />
+            <span className="mb-1 block text-stone-600">{f.label}</span>
+            <input name={f.name} type={f.type} autoComplete={f.auto} required aria-invalid={!!fieldError(f.name)} aria-describedby={`${f.name}-err`} className={FIELD} />
             <span id={`${f.name}-err`} className="text-xs text-red-700">{fieldError(f.name)}</span>
           </label>
         ))}
-        <label className="block text-sm">
-          <span className="mb-1 block text-stone-700">State</span>
-          <select name="state" className={input} defaultValue="Lagos">{STATES.map((s) => <option key={s}>{s}</option>)}</select>
-        </label>
+        <Select label="State" name="state" options={STATES} defaultValue="Lagos" />
         <fieldset className="text-sm">
-          <legend className="mb-1 text-stone-700">Payment</legend>
-          <label className="mr-6"><input type="radio" name="payment" value="delivery" defaultChecked /> Pay on delivery</label>
-          <label><input type="radio" name="payment" value="card" /> Card (demo)</label>
+          <legend className="mb-1 text-stone-600">Payment</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {PAYMENTS.map((p, i) => (
+              <label key={p.value} className="flex cursor-pointer items-start gap-3 rounded-lg border border-stone-300 p-3 transition-colors hover:border-stone-500 has-checked:border-stone-900 has-focus-visible:ring-2 has-focus-visible:ring-stone-900/15">
+                <input type="radio" name="payment" value={p.value} defaultChecked={i === 0} className="mt-0.5 size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-stone-400 outline-none transition-[border-width] checked:border-[5px] checked:border-stone-900" />
+                <span>
+                  <span className="block font-medium">{p.label}</span>
+                  <span className="block text-stone-600">{p.note}</span>
+                </span>
+              </label>
+            ))}
+          </div>
         </fieldset>
-        <button disabled={status.kind === "submitting"} className="w-full rounded-lg bg-stone-900 py-3 text-sm font-semibold text-white disabled:opacity-60">
+        <button disabled={status.kind === "submitting"} className="w-full rounded-lg bg-stone-900 py-3 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:opacity-60">
           {status.kind === "submitting" ? "Placing order..." : "Place order"}
         </button>
       </form>

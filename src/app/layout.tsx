@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
         <Header />
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-stone-200 py-8 text-center text-xs text-stone-500">
+        <footer className="border-t border-stone-200 px-4 pb-24 pt-8 text-center text-xs text-stone-500">
           Legend Store is a portfolio demo by Emonefe Ovie Ezekiel. No real orders are taken.
         </footer>
         <StoreAssistant />

@@ -74,15 +74,32 @@ export function categoryOf(id: number): Category {
   return CATEGORIES[(id - 1) % CATEGORIES.length];
 }
 
+const words = (s: string) => s.toLowerCase().split(/[\s-]+/);
+
+type NameParts = { adjective: string; material: string; type: string };
+
+/** Joins the parts and drops repeats, so "Linen" + "Linen Shirt" is a Linen Shirt. */
+function productName({ adjective, material, type }: NameParts) {
+  const inType = words(type);
+  const extra = material.split(" ").filter((w) => !inType.includes(w.toLowerCase()));
+  const start = words(material).includes(adjective.toLowerCase()) ? [] : [adjective];
+  return [...start, ...extra, type].join(" ");
+}
+
+const drawNameParts = (r: () => number, category: Category): NameParts => ({
+  adjective: pick(r, ADJECTIVES),
+  material: pick(r, category.materials),
+  type: pick(r, category.types),
+});
+
 export function getProduct(id: number): Product | null {
   if (!Number.isInteger(id) || id < 1 || id > TOTAL_PRODUCTS) return null;
   const r = rng(id * 7919);
   const category = categoryOf(id);
-  const adjective = pick(r, ADJECTIVES);
-  const material = pick(r, category.materials);
-  const type = pick(r, category.types);
+  const parts = drawNameParts(r, category);
+  const { material } = parts;
   const colour = pick(r, COLOURS);
-  const name = `${adjective} ${material} ${type}`;
+  const name = productName(parts);
   const [lo, hi] = category.priceRange;
   const price = Math.round((lo + r() * (hi - lo)) / 50) * 50;
   const onSale = r() < 0.18;
@@ -116,6 +133,19 @@ export function getProductBySlug(slug: string): Product | null {
   if (!match) return null;
   const product = getProduct(Number(match[1]));
   return product && product.slug === slug ? product : null;
+}
+
+/**
+ * Some names used to repeat a word ("Bold Linen Linen Shirt"). Returns the new
+ * slug for one of those old links, so it can redirect instead of breaking.
+ */
+export function renamedSlug(slug: string): string | null {
+  const id = Number(/-(\d+)$/.exec(slug)?.[1]);
+  const product = getProduct(id);
+  if (!product) return null;
+  const { adjective, material, type } = drawNameParts(rng(id * 7919), product.category);
+  const oldSlug = `${slugify(`${adjective} ${material} ${type}`)}-${id}`;
+  return slug === oldSlug && slug !== product.slug ? product.slug : null;
 }
 
 export function productCountIn(category: Category): number {
@@ -154,7 +184,7 @@ export type Query = { q?: string; category?: string; min?: number; max?: number;
 export function searchProducts(query: Query) {
   const term = query.q?.trim().toLowerCase() ?? "";
   const category = query.category ? categoryBySlug.get(query.category) : undefined;
-  const words = term.split(/\s+/).filter(Boolean);
+  const terms = term.split(/\s+/).filter(Boolean);
   const matches: Product[] = [];
   const step = category ? CATEGORIES.length : 1;
   const first = category ? CATEGORIES.indexOf(category) + 1 : 1;
@@ -162,9 +192,9 @@ export function searchProducts(query: Query) {
     const p = getProduct(id)!;
     if (query.min !== undefined && p.price < query.min) continue;
     if (query.max !== undefined && p.price > query.max) continue;
-    if (words.length) {
+    if (terms.length) {
       const hay = `${p.name} ${p.colour} ${p.category.name}`.toLowerCase();
-      if (!words.every((w) => hay.includes(w))) continue;
+      if (!terms.every((w) => hay.includes(w))) continue;
     }
     matches.push(p);
   }

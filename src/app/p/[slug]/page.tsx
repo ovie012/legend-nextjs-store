@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
           </p>
           <p className="leading-relaxed text-stone-700">{p.description}</p>
           <p className={`text-sm font-medium ${p.stock > 0 ? "text-emerald-700" : "text-red-700"}`}>{p.stock > 0 ? (p.stock < 6 ? `Only ${p.stock} left` : "In stock, ships in 24 hours") : "Out of stock"}</p>
-          <AddToCart id={p.id} inStock={p.stock > 0} />
+          <AddToCart id={p.id} stock={p.stock} />
           <ul className="space-y-1 border-t border-stone-200 pt-5 text-sm text-stone-600">
             <li>Free delivery in Lagos on orders over ₦50,000</li>
             <li>Pay on delivery or by card</li>

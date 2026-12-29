@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CATEGORIES, naira, searchProducts, SORTS, type Sort } from "@/lib/catalog";
+import { Select } from "@/components/Select";
+import { FIELD } from "@/lib/ui";
 import { ProductGrid, ProductGridSkeleton } from "@/components/ProductCard";
 
 // Search and filter results change with every query string, so they are
@@ -16,6 +18,27 @@ export const metadata: Metadata = {
 type Params = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const num = (v: string | undefined) => (v && /^\d+$/.test(v) ? Number(v) : undefined);
+
+const DEPARTMENTS = [{ value: "", label: "All departments" }, ...CATEGORIES.map((c) => ({ value: c.slug, label: c.name, hue: c.hue }))];
+
+function priceRange(min?: number, max?: number) {
+  if (min !== undefined && max !== undefined) return ` between ${naira(min)} and ${naira(max)}`;
+  if (min !== undefined) return ` from ${naira(min)}`;
+  return max !== undefined ? ` up to ${naira(max)}` : "";
+}
+
+const FILTER_BAR = "mb-8 grid grid-cols-2 gap-3 rounded-2xl bg-stone-50 p-4 lg:grid-cols-[2fr_1.4fr_1.4fr_1fr_1fr_auto] lg:items-end";
+
+/** The same height as the real filters, so the products do not jump when they load. */
+function ResultsSkeleton() {
+  return (
+    <>
+      <div aria-hidden className={`${FILTER_BAR} h-[17.75rem] lg:h-[5.875rem]`} />
+      <div aria-hidden className="mb-6 h-5" />
+      <ProductGridSkeleton />
+    </>
+  );
+}
 
 async function Results({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
@@ -37,34 +60,22 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
 
   return (
     <>
-      <form action="/search" className="mb-8 grid gap-3 rounded-2xl bg-stone-50 p-4 sm:grid-cols-5">
-        <label className="text-sm sm:col-span-2">
+      {/* The key resets the fields when a link, such as "Clear all filters", changes the search. */}
+      <form key={link({})} action="/search" className={FILTER_BAR}>
+        <label className="col-span-2 text-sm lg:col-span-1">
           <span className="mb-1 block text-stone-600">Search</span>
-          <input name="q" defaultValue={q} className="w-full rounded-lg border border-stone-300 px-3 py-2" placeholder="e.g. linen shirt" />
+          <input name="q" defaultValue={q} className={FIELD} placeholder="e.g. linen shirt" />
         </label>
-        <label className="text-sm">
-          <span className="mb-1 block text-stone-600">Department</span>
-          <select name="category" defaultValue={category ?? ""} className="w-full rounded-lg border border-stone-300 px-3 py-2">
-            <option value="">All</option>
-            {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-          </select>
-        </label>
-        <label className="text-sm">
-          <span className="mb-1 block text-stone-600">Sort</span>
-          <select name="sort" defaultValue={sort} className="w-full rounded-lg border border-stone-300 px-3 py-2">
-            {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
-        </label>
-        <div className="flex gap-2 text-sm">
-          <label className="flex-1"><span className="mb-1 block text-stone-600">Min ₦</span><input name="min" inputMode="numeric" defaultValue={min} className="w-full rounded-lg border border-stone-300 px-3 py-2" /></label>
-          <label className="flex-1"><span className="mb-1 block text-stone-600">Max ₦</span><input name="max" inputMode="numeric" defaultValue={max} className="w-full rounded-lg border border-stone-300 px-3 py-2" /></label>
-        </div>
-        <button className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white sm:col-span-5 sm:justify-self-end">Apply</button>
+        <Select label="Department" name="category" options={DEPARTMENTS} defaultValue={category} />
+        <Select label="Sort by" name="sort" options={SORTS} defaultValue={sort} />
+        <label className="text-sm"><span className="mb-1 block text-stone-600">Lowest price (₦)</span><input name="min" inputMode="numeric" defaultValue={min} placeholder="0" className={FIELD} /></label>
+        <label className="text-sm"><span className="mb-1 block text-stone-600">Highest price (₦)</span><input name="max" inputMode="numeric" defaultValue={max} placeholder="Any" className={FIELD} /></label>
+        <button className="col-span-2 rounded-lg bg-stone-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-700 lg:col-span-1">Apply</button>
       </form>
 
       <p className="mb-6 text-sm text-stone-600" role="status">
         {result.total.toLocaleString()} results{q ? ` for "${q}"` : ""}
-        {min !== undefined || max !== undefined ? ` between ${naira(min ?? 0)} and ${max !== undefined ? naira(max) : "any price"}` : ""}
+        {priceRange(min, max)}
       </p>
 
       {result.total === 0 ? (
@@ -78,9 +89,9 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
 
       {result.pages > 1 && (
         <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-2 text-sm">
-          {result.page > 1 && <Link href={link({ page: result.page - 1 })} className="rounded-lg border border-stone-300 px-4 py-2">Previous</Link>}
+          {result.page > 1 && <Link href={link({ page: result.page - 1 })} className="rounded-lg border border-stone-300 px-4 py-2 hover:border-stone-900">Previous</Link>}
           <span className="px-3 text-stone-500">Page {result.page} of {result.pages.toLocaleString()}</span>
-          {result.page < result.pages && <Link href={link({ page: result.page + 1 })} className="rounded-lg border border-stone-300 px-4 py-2">Next</Link>}
+          {result.page < result.pages && <Link href={link({ page: result.page + 1 })} className="rounded-lg border border-stone-300 px-4 py-2 hover:border-stone-900">Next</Link>}
         </nav>
       )}
     </>
@@ -91,7 +102,7 @@ export default function SearchPage(props: PageProps<"/search">) {
   return (
     <div>
       <h1 className="mb-6 text-3xl font-bold tracking-tight">Search and filter</h1>
-      <Suspense fallback={<ProductGridSkeleton />}>
+      <Suspense fallback={<ResultsSkeleton />}>
         <Results searchParams={props.searchParams} />
       </Suspense>
     </div>
